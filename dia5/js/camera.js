@@ -1,265 +1,277 @@
 
-// ==========================================================
-// camera.js - Dia 5: câmera do celular e galeria de fotos
-// RECURSO DE HARDWARE: câmera frontal e traseira
-// Exige HTTPS (ou arquivo local/localhost) e permissão.
-// ==========================================================
+/* ==========================================================
+   CAFÉ MOBILE
+   camera.js - câmera, escolha de fotos e galeria
+========================================================== */
 
-const areaCamera = document.querySelector("#area-camera");
-const video = document.querySelector("#video");
-const canvas = document.querySelector("#canvas");
-const btnLigarCamera = document.querySelector("#btn-ligar-camera");
-const btnFoto = document.querySelector("#btn-foto");
-const btnTrocarCamera = document.querySelector("#btn-trocar-camera");
-const inputFoto = document.querySelector("#input-foto");
-const galeria = document.querySelector("#galeria");
+const videoCamera = document.getElementById("videoCamera");
+const canvasCamera = document.getElementById("canvasCamera");
+const previewFoto = document.getElementById("previewFoto");
+const mensagemCamera = document.getElementById("mensagemCamera");
+const btnAbrirCamera = document.getElementById("btnAbrirCamera");
+const btnTirarFoto = document.getElementById("btnTirarFoto");
+const inputFoto = document.getElementById("inputFoto");
+const btnSalvarFoto = document.getElementById("btnSalvarFoto");
+const btnFecharCamera = document.getElementById("btnFecharCamera");
+const legendaFoto = document.getElementById("legendaFoto");
+const listaGaleria = document.getElementById("listaGaleria");
+const contadorGaleria = document.getElementById("contadorGaleria");
 
-let stream = null;
-let cameraAtual = "environment";
+let fluxoCamera = null;
+let fotoSelecionada = null;
 
-// ---------- Ligar e desligar ----------
 
-async function ligarCamera() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    mostrarAviso("Câmera indisponível. Abra o app pelo link https://");
-    return;
-  }
+/* GALERIA */
 
-  desligarCamera();
-
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: cameraAtual },
-      audio: false
-    });
-
-    video.srcObject = stream;
-    video.classList.toggle("espelhado", cameraAtual === "user");
-    areaCamera.classList.add("ligada");
-    btnFoto.disabled = false;
-    btnTrocarCamera.disabled = false;
-    btnLigarCamera.textContent = "Desligar";
-
-  } catch (erro) {
-    console.log(erro);
-
-    if (erro.name === "NotAllowedError" ||
-        erro.name === "PermissionDeniedError") {
-      mostrarAviso("Você precisa permitir o uso da câmera");
-    } else {
-      mostrarAviso("Não foi possível abrir a câmera (" + erro.name + ")");
-    }
-  }
-}
-
-function desligarCamera() {
-  if (stream) {
-    for (const track of stream.getTracks()) {
-      track.stop();
-    }
-    stream = null;
-  }
-
-  video.srcObject = null;
-  areaCamera.classList.remove("ligada");
-  btnFoto.disabled = true;
-  btnTrocarCamera.disabled = true;
-  btnLigarCamera.textContent = "Ligar câmera";
-}
-
-function trocarCamera() {
-  cameraAtual = cameraAtual === "environment"
-    ? "user"
-    : "environment";
-
-  ligarCamera();
-}
-
-btnLigarCamera.addEventListener("click", function () {
-  if (stream) {
-    desligarCamera();
-  } else {
-    ligarCamera();
-  }
-});
-
-btnTrocarCamera.addEventListener("click", trocarCamera);
-
-// ---------- Fotos ----------
-
-function carregarFotos() {
-  try {
-    const salvas = localStorage.getItem("fotos");
-    return salvas ? JSON.parse(salvas) : [];
-  } catch (erro) {
-    console.log("Erro ao carregar fotos:", erro);
-    return [];
-  }
-}
-
-let fotos = carregarFotos();
-
-function salvarFotos() {
-  try {
-    localStorage.setItem("fotos", JSON.stringify(fotos));
-  } catch (erro) {
-    fotos.pop();
-
-    mostrarAviso("Galeria cheia: a foto mais antiga foi removida");
+function obterGaleria() {
 
     try {
-      localStorage.setItem("fotos", JSON.stringify(fotos));
-    } catch (novoErro) {
-      console.log("Não foi possível salvar a galeria:", novoErro);
+        const dados = JSON.parse(localStorage.getItem("cafe_galeria")) || [];
+        return Array.isArray(dados) ? dados : [];
+    } catch {
+        return [];
     }
-  }
+
 }
 
-// Salva a imagem com legenda e qualidade maior
-function guardarImagem(fonte, larguraOriginal, alturaOriginal) {
+function mostrarGaleria() {
 
-  const legenda = prompt("Legenda da foto:");
+    if (!listaGaleria) return;
 
-  if (legenda === null) {
-    return false;
-  }
+    const galeria = obterGaleria();
 
-  const largura = 1080;
-  const altura = Math.round(
-    (alturaOriginal / larguraOriginal) * largura
-  );
+    listaGaleria.innerHTML = "";
 
-  canvas.width = largura;
-  canvas.height = altura;
+    if (contadorGaleria) {
+        contadorGaleria.textContent = galeria.length;
+    }
 
-  const contexto = canvas.getContext("2d");
-  contexto.drawImage(fonte, 0, 0, largura, altura);
+    if (galeria.length === 0) {
 
-  // Qualidade JPEG de 95%
-  const imagem = canvas.toDataURL("image/jpeg", 0.95);
+        listaGaleria.innerHTML = `
+            <div class="mensagem-vazia">
+                <p>Nenhuma foto salva.</p>
+            </div>
+        `;
 
-  fotos.unshift({
-    imagem: imagem,
-    legenda: legenda.trim() || "Sem legenda",
-    data: new Date().toLocaleString("pt-BR")
-  });
+        return;
+    }
 
-  if (fotos.length > 12) {
-    fotos.pop();
-  }
+    galeria.forEach(foto => {
 
-  salvarFotos();
-  mostrarGaleria();
+        const div = document.createElement("div");
 
-  return true;
+        div.className = "foto-galeria";
+
+        const img = document.createElement("img");
+        img.src = foto.imagem;
+        img.alt = foto.legenda || "Foto da galeria";
+
+        const p = document.createElement("p");
+        p.textContent = foto.legenda || "Sem legenda";
+
+        const btn = document.createElement("button");
+        btn.className = "btn-secundario";
+        btn.type = "button";
+        btn.textContent = "Excluir foto";
+
+        btn.addEventListener("click", () => {
+            excluirFoto(foto.id);
+        });
+
+        div.appendChild(img);
+        div.appendChild(p);
+        div.appendChild(btn);
+
+        listaGaleria.appendChild(div);
+
+    });
+
+}
+
+function excluirFoto(id) {
+
+    const galeria = obterGaleria().filter(foto => foto.id !== id);
+
+    localStorage.setItem("cafe_galeria", JSON.stringify(galeria));
+
+    mostrarGaleria();
+
+}
+
+
+/* CÂMERA */
+
+async function abrirCamera() {
+
+    fecharCamera();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        mensagemCamera.textContent = "Câmera não disponível neste navegador.";
+        return;
+    }
+
+    try {
+
+        fluxoCamera = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+        });
+
+        videoCamera.srcObject = fluxoCamera;
+        videoCamera.style.display = "block";
+
+        previewFoto.style.display = "none";
+
+        mensagemCamera.textContent = "Câmera aberta.";
+
+    } catch (erro) {
+
+        mensagemCamera.textContent = "Não foi possível abrir a câmera. Verifique a permissão.";
+
+    }
+
 }
 
 function tirarFoto() {
-  if (!stream) {
-    return;
-  }
 
-  const salva = guardarImagem(
-    video,
-    video.videoWidth,
-    video.videoHeight
-  );
+    if (!fluxoCamera || !videoCamera.videoWidth) {
+        mensagemCamera.textContent = "Abra a câmera primeiro.";
+        return;
+    }
 
-  if (!salva) {
-    return;
-  }
+    canvasCamera.width = videoCamera.videoWidth;
+    canvasCamera.height = videoCamera.videoHeight;
 
-  // Efeito de flash e vibração
-  areaCamera.classList.remove("flash");
-  void areaCamera.offsetWidth;
-  areaCamera.classList.add("flash");
+    const contexto = canvasCamera.getContext("2d");
 
-  vibrar(30);
-  mostrarAviso("📸 Foto salva na galeria");
-}
-
-btnFoto.addEventListener("click", tirarFoto);
-
-// ---------- Importar foto do celular ----------
-
-inputFoto.addEventListener("change", function () {
-  const arquivo = inputFoto.files[0];
-
-  if (!arquivo) {
-    return;
-  }
-
-  const img = new Image();
-
-  img.onload = function () {
-    const salva = guardarImagem(
-      img,
-      img.naturalWidth,
-      img.naturalHeight
+    contexto.drawImage(
+        videoCamera,
+        0,
+        0,
+        canvasCamera.width,
+        canvasCamera.height
     );
 
-    URL.revokeObjectURL(img.src);
+    fotoSelecionada = canvasCamera.toDataURL("image/jpeg", 0.90);
 
-    if (salva) {
-      mostrarAviso("📸 Foto salva na galeria");
-    }
-  };
+    previewFoto.src = fotoSelecionada;
+    previewFoto.style.display = "block";
 
-  img.onerror = function () {
-    URL.revokeObjectURL(img.src);
-    mostrarAviso("Não foi possível carregar essa imagem");
-  };
+    mensagemCamera.textContent = "Foto capturada.";
 
-  img.src = URL.createObjectURL(arquivo);
-
-  inputFoto.value = "";
-});
-
-// ---------- Galeria e contador ----------
-
-function mostrarGaleria() {
-  galeria.innerHTML = "";
-
-  // Atualiza a quantidade de fotos
-  const contador = document.querySelector("#contador-fotos");
-
-  if (contador) {
-    contador.textContent = fotos.length;
-  }
-
-  if (fotos.length === 0) {
-    galeria.innerHTML = '<p class="vazio">Nenhuma foto ainda.</p>';
-    return;
-  }
-
-  for (const foto of fotos) {
-    const div = document.createElement("div");
-    div.className = "foto";
-
-    // Mantém compatibilidade com fotos antigas
-    const legenda = foto.legenda || foto.data || "Sem legenda";
-
-    div.innerHTML = `
-      <img src="${foto.imagem}" alt="Foto do meu café">
-      <small></small>
-      <div class="foto-acoes">
-        <button class="btn-compartilhar-foto" aria-label="Compartilhar foto">
-          📤
-        </button>
-      </div>
-    `;
-
-    div.querySelector("small").textContent = legenda;
-
-    div.querySelector(".btn-compartilhar-foto")
-      .addEventListener("click", function () {
-        compartilharFoto(foto);
-      });
-
-    galeria.appendChild(div);
-  }
 }
 
-// ---------- Início ----------
+function escolherFoto(evento) {
+
+    const arquivo = evento.target.files[0];
+
+    if (!arquivo) return;
+
+    if (!arquivo.type.startsWith("image/")) {
+        mensagemCamera.textContent = "Selecione um arquivo de imagem.";
+        return;
+    }
+
+    const leitor = new FileReader();
+
+    leitor.onload = () => {
+
+        fotoSelecionada = leitor.result;
+
+        previewFoto.src = fotoSelecionada;
+        previewFoto.style.display = "block";
+
+        mensagemCamera.textContent = "Foto selecionada.";
+
+        fecharCamera();
+
+    };
+
+    leitor.readAsDataURL(arquivo);
+
+}
+
+function salvarFoto() {
+
+    if (!fotoSelecionada) {
+        mensagemCamera.textContent = "Escolha ou tire uma foto antes de salvar.";
+        return;
+    }
+
+    const galeria = obterGaleria();
+
+    const novaFoto = {
+        id: Date.now(),
+        imagem: fotoSelecionada,
+        legenda: legendaFoto.value.trim(),
+        data: new Date().toLocaleDateString("pt-BR")
+    };
+
+    galeria.push(novaFoto);
+
+    try {
+
+        localStorage.setItem("cafe_galeria", JSON.stringify(galeria));
+
+        mensagemCamera.textContent = "Foto salva na galeria!";
+
+        fotoSelecionada = null;
+        legendaFoto.value = "";
+        inputFoto.value = "";
+
+        previewFoto.style.display = "none";
+
+        mostrarGaleria();
+
+    } catch (erro) {
+
+        mensagemCamera.textContent = "Não foi possível salvar. O armazenamento pode estar cheio.";
+
+    }
+
+}
+
+function fecharCamera() {
+
+    if (fluxoCamera) {
+
+        fluxoCamera.getTracks().forEach(track => track.stop());
+
+        fluxoCamera = null;
+
+    }
+
+    if (videoCamera) {
+
+        videoCamera.srcObject = null;
+        videoCamera.style.display = "none";
+
+    }
+
+}
+
+
+/* EVENTOS */
+
+if (btnAbrirCamera) {
+    btnAbrirCamera.addEventListener("click", abrirCamera);
+}
+
+if (btnTirarFoto) {
+    btnTirarFoto.addEventListener("click", tirarFoto);
+}
+
+if (inputFoto) {
+    inputFoto.addEventListener("change", escolherFoto);
+}
+
+if (btnSalvarFoto) {
+    btnSalvarFoto.addEventListener("click", salvarFoto);
+}
+
+if (btnFecharCamera) {
+    btnFecharCamera.addEventListener("click", fecharCamera);
+}
 
 mostrarGaleria();

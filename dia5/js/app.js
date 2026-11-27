@@ -1,222 +1,315 @@
-// ==========================================================
-// app.js - Dia 5: abas, pedido, localStorage e vibração
-// (a câmera fica em camera.js)
-// ==========================================================
 
-// ---------- Utilidades ----------
+/* ==========================================================
+   CAFÉ MOBILE
+   app.js - navegação, cardápio, pedidos e tema
+========================================================== */
+
+let carrinho = [];
+
+try {
+    carrinho = JSON.parse(localStorage.getItem("cafe_carrinho")) || [];
+    if (!Array.isArray(carrinho)) carrinho = [];
+} catch {
+    carrinho = [];
+}
+
+const listaProdutos = document.getElementById("listaProdutos");
+const listaPedidos = document.getElementById("listaPedidos");
+const subtotalPedido = document.getElementById("subtotalPedido");
+const totalPedido = document.getElementById("totalPedido");
+const btnFinalizar = document.getElementById("btnFinalizar");
+const btnTema = document.getElementById("btnTema");
+
+
+/* FORMATAÇÃO */
 
 function formatarPreco(valor) {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 }
 
-// Mostra uma mensagem rápida na parte de baixo da tela
-let temporizadorAviso;
-function mostrarAviso(texto) {
-  const aviso = document.querySelector("#aviso");
-  aviso.textContent = texto;
-  aviso.classList.add("visivel");
-  clearTimeout(temporizadorAviso);
-  temporizadorAviso = setTimeout(function () {
-    aviso.classList.remove("visivel");
-  }, 2000);
+
+/* NAVEGAÇÃO */
+
+function trocarTela(nomeTela) {
+
+    document.querySelectorAll(".tela").forEach(tela => {
+        tela.classList.remove("ativa");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(botao => {
+        botao.classList.remove("ativo");
+    });
+
+    const telaSelecionada = document.getElementById("tela-" + nomeTela);
+
+    const botaoSelecionado = document.querySelector(
+        `.nav-btn[data-tela="${nomeTela}"]`
+    );
+
+    if (telaSelecionada) telaSelecionada.classList.add("ativa");
+
+    if (botaoSelecionado) botaoSelecionado.classList.add("ativo");
+
 }
 
-// RECURSO DE HARDWARE: motor de vibração do celular
-// padrao pode ser um número (ms) ou uma lista: [vibra, pausa, vibra...]
-function vibrar(padrao) {
-  // Nem todo aparelho tem vibração (iPhone e computador não têm esta API)
-  if ("vibrate" in navigator) {
-    navigator.vibrate(padrao);
-  }
+document.querySelectorAll(".nav-btn").forEach(botao => {
+    botao.addEventListener("click", () => {
+        trocarTela(botao.dataset.tela);
+    });
+});
+
+
+/* CARDÁPIO */
+
+function mostrarProdutos() {
+
+    if (!listaProdutos) return;
+
+    listaProdutos.innerHTML = "";
+
+    produtos.forEach(produto => {
+
+        const card = document.createElement("article");
+
+        card.className = "produto";
+
+        card.innerHTML = `
+            <div class="produto-conteudo">
+                <h3>${produto.nome}</h3>
+                <p>${produto.descricao}</p>
+                <div class="preco">${formatarPreco(produto.preco)}</div>
+                <button class="btn-principal" type="button">
+                    Adicionar ao pedido
+                </button>
+            </div>
+        `;
+
+        card.querySelector("button").addEventListener("click", () => {
+            adicionarPedido(produto.id);
+        });
+
+        listaProdutos.appendChild(card);
+
+    });
+
 }
 
-// ---------- Navegação por abas ----------
 
-const abas = document.querySelectorAll(".aba");
-const telas = document.querySelectorAll(".tela");
+/* ADICIONAR PEDIDO */
 
-function abrirTela(idTela) {
-  for (const tela of telas) {
-    tela.hidden = tela.id !== idTela; // esconde todas, menos a escolhida
-  }
-  for (const aba of abas) {
-    aba.classList.toggle("ativa", aba.dataset.tela === idTela);
-  }
-  window.scrollTo(0, 0);
+function adicionarPedido(id) {
 
-  // Saiu da tela da câmera? Desliga a câmera para economizar bateria
-  if (idTela !== "tela-camera") {
-    desligarCamera(); // função que está em camera.js
-  }
-}
+    const produto = produtos.find(item => item.id === id);
 
-for (const aba of abas) {
-  aba.addEventListener("click", function () {
-    abrirTela(aba.dataset.tela);
-  });
-}
+    if (!produto) return;
 
-// ---------- Cardápio ----------
+    const existente = carrinho.find(item => item.id === id);
 
-const listaProdutos = document.querySelector("#lista-produtos");
-const botoesFiltro = document.querySelectorAll(".filtro");
-
-function criarCard(produto) {
-  const card = document.createElement("article");
-  card.className = "card";
-  card.innerHTML = `
-    <div class="card-emoji">${produto.emoji}</div>
-    <div class="card-info">
-      <h3>${produto.nome}</h3>
-      <p>${produto.descricao}</p>
-      <strong>${formatarPreco(produto.preco)}</strong>
-    </div>
-    <button class="btn-adicionar" aria-label="Adicionar ${produto.nome}">+</button>
-  `;
-  card.querySelector(".btn-adicionar").addEventListener("click", function () {
-    adicionarAoPedido(produto);
-  });
-  return card;
-}
-
-function mostrarCardapio(categoria) {
-  listaProdutos.innerHTML = "";
-  for (const produto of produtos) {
-    if (categoria === "Todos" || produto.categoria === categoria) {
-      listaProdutos.appendChild(criarCard(produto));
+    if (existente) {
+        existente.quantidade++;
+    } else {
+        carrinho.push({
+            id: produto.id,
+            nome: produto.nome,
+            preco: produto.preco,
+            quantidade: 1
+        });
     }
-  }
+
+    salvarCarrinho();
+    mostrarPedidos();
+
+    alert(`${produto.nome} adicionado ao pedido!`);
+
 }
 
-for (const botao of botoesFiltro) {
-  botao.addEventListener("click", function () {
-    for (const outro of botoesFiltro) {
-      outro.classList.remove("ativo");
+
+/* REMOVER */
+
+function removerPedido(id) {
+
+    carrinho = carrinho.filter(item => item.id !== id);
+
+    salvarCarrinho();
+    mostrarPedidos();
+
+}
+
+
+/* QUANTIDADE */
+
+function alterarQuantidade(id, alteracao) {
+
+    const item = carrinho.find(item => item.id === id);
+
+    if (!item) return;
+
+    item.quantidade += alteracao;
+
+    if (item.quantidade <= 0) {
+        removerPedido(id);
+        return;
     }
-    botao.classList.add("ativo");
-    mostrarCardapio(botao.dataset.categoria);
-  });
+
+    salvarCarrinho();
+    mostrarPedidos();
+
 }
 
-// ---------- Pedido ----------
 
-// localStorage só guarda TEXTO. Por isso usamos JSON:
-//   JSON.stringify(lista) -> transforma a lista em texto
-//   JSON.parse(texto)     -> transforma o texto de volta em lista
-function carregarPedido() {
-  const salvo = localStorage.getItem("pedido");
-  if (salvo) {
-    return JSON.parse(salvo);
-  }
-  return []; // nada salvo ainda: pedido vazio
+/* SALVAR */
+
+function salvarCarrinho() {
+    localStorage.setItem("cafe_carrinho", JSON.stringify(carrinho));
 }
 
-function salvarPedido() {
-  localStorage.setItem("pedido", JSON.stringify(pedido));
-}
 
-// Cada item do pedido: { id, nome, preco, quantidade }
-let pedido = carregarPedido();
+/* PEDIDOS */
 
-function adicionarAoPedido(produto) {
-  // Procura se o produto já está no pedido
-  const item = pedido.find(function (i) {
-    return i.id === produto.id;
-  });
+function mostrarPedidos() {
 
-  if (item) {
-    item.quantidade = item.quantidade + 1;
-  } else {
-    pedido.push({ id: produto.id, nome: produto.nome, preco: produto.preco, quantidade: 1 });
-  }
+    if (!listaPedidos) return;
 
-  salvarPedido();
-  mostrarPedido();
-  vibrar(50); // vibração curtinha
-  mostrarAviso(produto.emoji + " " + produto.nome + " adicionado");
-}
+    listaPedidos.innerHTML = "";
 
-// mudanca = +1 ou -1
-function alterarQuantidade(id, mudanca) {
-  const item = pedido.find(function (i) {
-    return i.id === id;
-  });
-  item.quantidade = item.quantidade + mudanca;
+    if (carrinho.length === 0) {
 
-  if (item.quantidade <= 0) {
-    // filter cria uma nova lista SEM o item zerado
-    pedido = pedido.filter(function (i) {
-      return i.id !== id;
+        listaPedidos.innerHTML = `
+            <div class="mensagem-vazia">
+                <p>Seu pedido está vazio.</p>
+                <p>Escolha algo delicioso no cardápio!</p>
+            </div>
+        `;
+
+        subtotalPedido.textContent = formatarPreco(0);
+        totalPedido.textContent = formatarPreco(0);
+
+        return;
+    }
+
+    let subtotal = 0;
+
+    carrinho.forEach(item => {
+
+        const valorItem = item.preco * item.quantidade;
+
+        subtotal += valorItem;
+
+        const div = document.createElement("div");
+
+        div.className = "item-pedido";
+
+        div.innerHTML = `
+            <div>
+                <h3>${item.nome}</h3>
+                <p>${formatarPreco(item.preco)} cada</p>
+                <p>Total: ${formatarPreco(valorItem)}</p>
+            </div>
+
+            <div class="controles-pedido">
+                <button type="button" class="menos" aria-label="Diminuir">−</button>
+                <strong>${item.quantidade}</strong>
+                <button type="button" class="mais" aria-label="Aumentar">+</button>
+                <button type="button" class="remover" aria-label="Remover">✕</button>
+            </div>
+        `;
+
+        div.querySelector(".menos").addEventListener("click", () => {
+            alterarQuantidade(item.id, -1);
+        });
+
+        div.querySelector(".mais").addEventListener("click", () => {
+            alterarQuantidade(item.id, 1);
+        });
+
+        div.querySelector(".remover").addEventListener("click", () => {
+            removerPedido(item.id);
+        });
+
+        listaPedidos.appendChild(div);
+
     });
-  }
-  salvarPedido();
-  mostrarPedido();
+
+    subtotalPedido.textContent = formatarPreco(subtotal);
+    totalPedido.textContent = formatarPreco(subtotal);
+
 }
 
-function calcularTotal() {
-  let total = 0;
-  for (const item of pedido) {
-    total = total + item.preco * item.quantidade;
-  }
-  return total;
-}
 
-function mostrarPedido() {
-  const lista = document.querySelector("#lista-pedido");
-  lista.innerHTML = "";
+/* FINALIZAR */
 
-  if (pedido.length === 0) {
-    lista.innerHTML = '<li class="vazio">Seu pedido está vazio. Escolha algo no cardápio!</li>';
-  }
+if (btnFinalizar) {
 
-  let quantidadeTotal = 0;
-  for (const item of pedido) {
-    quantidadeTotal = quantidadeTotal + item.quantidade;
+    btnFinalizar.addEventListener("click", () => {
 
-    const li = document.createElement("li");
-    li.className = "item-pedido";
-    li.innerHTML = `
-      <div class="nome">
-        ${item.nome}
-        <small>${formatarPreco(item.preco * item.quantidade)}</small>
-      </div>
-      <button class="btn-qtd menos" aria-label="Diminuir">−</button>
-      <span>${item.quantidade}</span>
-      <button class="btn-qtd mais" aria-label="Aumentar">+</button>
-    `;
-    li.querySelector(".menos").addEventListener("click", function () {
-      alterarQuantidade(item.id, -1);
+        if (carrinho.length === 0) {
+            alert("Seu pedido está vazio!");
+            return;
+        }
+
+        const valorTotal = carrinho.reduce(
+            (total, item) => total + item.preco * item.quantidade,
+            0
+        );
+
+        const resumo = carrinho.map(item => {
+            return `${item.quantidade}x ${item.nome} - ${formatarPreco(item.preco * item.quantidade)}`;
+        }).join("\n");
+
+        alert(
+            "Pedido realizado!\n\n" +
+            resumo +
+            "\n\nTotal: " + formatarPreco(valorTotal)
+        );
+
+        carrinho = [];
+
+        salvarCarrinho();
+        mostrarPedidos();
+        trocarTela("cardapio");
+
     });
-    li.querySelector(".mais").addEventListener("click", function () {
-      alterarQuantidade(item.id, 1);
-    });
-    lista.appendChild(li);
-  }
 
-  document.querySelector("#total-pedido").textContent = formatarPreco(calcularTotal());
-
-  // Bolinha vermelha com a quantidade, na aba "Pedido"
-  const contador = document.querySelector("#contador-pedido");
-  contador.textContent = quantidadeTotal;
-  contador.hidden = quantidadeTotal === 0;
-
-  document.querySelector("#btn-finalizar").disabled = pedido.length === 0;
-  document.querySelector("#btn-compartilhar-pedido").disabled = pedido.length === 0;
 }
 
-function finalizarPedido() {
-  if (pedido.length === 0) {
-    return;
-  }
-  vibrar([100, 50, 100, 50, 200]); // padrão "comemoração"
-  mostrarAviso("Pedido enviado! Total: " + formatarPreco(calcularTotal()));
-  pedido = [];
-  salvarPedido();
-  mostrarPedido();
+
+/* TEMA */
+
+function aplicarTema(tema) {
+
+    const escuro = tema === "escuro";
+
+    document.body.classList.toggle("tema-escuro", escuro);
+
+    if (btnTema) {
+        btnTema.textContent = escuro ? "☀️" : "🌙";
+    }
+
+    localStorage.setItem("cafe_tema", tema);
+
 }
 
-document.querySelector("#btn-finalizar").addEventListener("click", finalizarPedido);
+function alternarTema() {
 
-// ---------- Início ----------
-mostrarCardapio("Todos");
-mostrarPedido();
+    const temaAtual = document.body.classList.contains("tema-escuro")
+        ? "escuro"
+        : "claro";
+
+    aplicarTema(temaAtual === "escuro" ? "claro" : "escuro");
+
+}
+
+if (btnTema) {
+    btnTema.addEventListener("click", alternarTema);
+}
+
+
+/* INICIALIZAÇÃO */
+
+aplicarTema(localStorage.getItem("cafe_tema") || "claro");
+
+mostrarProdutos();
+mostrarPedidos();

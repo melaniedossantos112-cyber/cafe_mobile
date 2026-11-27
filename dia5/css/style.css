@@ -1,465 +1,326 @@
-/* ==========================================================
-   Café Mobile - estilos
-   Mobile-first: escrevemos primeiro para a tela do celular.
-   ========================================================== */
 
-/* Variáveis de cor: mude aqui para personalizar o app inteiro */
+/* ==========================================================
+   CAFÉ MOBILE - ESTILO
+========================================================== */
+
 :root {
-  --cor-principal: #6f4e37;   /* marrom café */
-  --cor-destaque: #d4a373;    /* caramelo */
-  --cor-fundo: #fff8f0;       /* creme */
-  --cor-card: #ffffff;
-  --cor-texto: #2b2118;
-  --cor-texto-suave: #7a6a5c;
-  --raio: 14px;
-  --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --principal: #6f4e37;
+    --destaque: #d4a373;
+    --fundo: #fff8f0;
+    --texto: #3b3028;
+    --card: #ffffff;
+    --borda: #e8d8c8;
 }
 
-/* Faz padding e borda contarem dentro da largura */
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  line-height: 1.4;
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    transition: background 0.3s, color 0.3s;
 }
+
+body.tema-escuro {
+    --fundo: #1e1e1e;
+    --texto: #f1f1f1;
+    --card: #2b2b2b;
+    --borda: #444;
+    --principal: #9b7352;
+    --destaque: #d4a373;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+    background: var(--principal);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cabecalho h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+#btnTema {
+    border: none;
+    border-radius: 50%;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* NAVEGAÇÃO */
+
+.navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-bottom: 1px solid var(--borda);
+}
+
+.nav-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 14px 8px;
+    border: none;
+    background: transparent;
+    color: var(--texto);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.nav-btn.ativo {
+    background: var(--principal);
+    color: white;
+}
+
+/* TELAS */
 
 main {
-  padding: 16px;
-  max-width: 600px;     /* no computador, não fica largo demais */
-  margin: 0 auto;
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
 }
 
-/* ---------- Topo ---------- */
-.topo {
-  position: sticky;      /* fica preso no topo ao rolar */
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: var(--cor-principal);
-  color: #fff;
+.tela {
+    display: none;
 }
 
-.topo h1 {
-  font-size: 1.3rem;
+.tela.ativa {
+    display: block;
 }
 
-/* ---------- Filtros de categoria ---------- */
-.filtros {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;      /* rolagem lateral no celular */
-  padding-bottom: 8px;
-  margin-bottom: 12px;
+h2 {
+    margin-top: 10px;
 }
 
-.filtro {
-  flex-shrink: 0;
-  padding: 8px 16px;
-  border: 1px solid var(--cor-principal);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--cor-principal);
-  font-size: 0.95rem;
-  cursor: pointer;
-}
+/* CARDÁPIO SEM IMAGENS */
 
-.filtro.ativo {
-  background: var(--cor-principal);
-  color: #fff;
-}
-
-/* ---------- Cards de produto ---------- */
 .lista-produtos {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--cor-card);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
-}
-
-.card-emoji {
-  font-size: 2.4rem;
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--cor-fundo);
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.card-info {
-  flex: 1;               /* ocupa o espaço que sobrar */
-}
-
-.card-info h3 {
-  font-size: 1.05rem;
-}
-
-.card-info p {
-  font-size: 0.85rem;
-  color: var(--cor-texto-suave);
-}
-
-.card-info strong {
-  color: var(--cor-principal);
-}
-
-.btn-adicionar {
-  width: 44px;           /* 44px = tamanho mínimo confortável para o dedo */
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: var(--cor-destaque);
-  color: #fff;
-  font-size: 1.5rem;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.btn-adicionar:active {
-  transform: scale(0.9); /* "afunda" ao tocar */
-}
-
-/* Telas maiores: dois cards por linha */
-@media (min-width: 700px) {
-  main {
-    max-width: 900px;
-  }
-  .lista-produtos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
 }
 
-/* ---------- Telas e abas de navegação ---------- */
-main {
-  padding-bottom: 90px;  /* espaço para a barra de abas */
+.produto {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
-.tela h2 {
-  margin-bottom: 12px;
+.produto-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.abas {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  background: #fff;
-  border-top: 1px solid #eadfd3;
-  padding-bottom: env(safe-area-inset-bottom); /* iPhone com "barrinha" */
+.produto h3 {
+    margin: 0;
 }
 
-.aba {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 0 10px;
-  border: none;
-  background: none;
-  font-size: 1.4rem;
-  color: var(--cor-texto-suave);
-  cursor: pointer;
+.produto p {
+    margin: 0;
+    line-height: 1.5;
 }
 
-.aba span {
-  font-size: 0.75rem;
+.preco {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--destaque);
 }
 
-.aba.ativa {
-  color: var(--cor-principal);
-  font-weight: bold;
-}
+/* BOTÕES */
 
-.contador {
-  position: absolute;
-  top: 4px;
-  left: 55%;
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #c0392b;
-  color: #fff;
-  font-size: 0.7rem !important;
-  line-height: 20px;
-}
-
-/* ---------- Pedido ---------- */
-.lista-pedido {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.item-pedido {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--cor-card);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
-}
-
-.item-pedido .nome {
-  flex: 1;
-}
-
-.item-pedido small {
-  display: block;
-  color: var(--cor-texto-suave);
-}
-
-.btn-qtd {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--cor-principal);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--cor-principal);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.vazio {
-  padding: 24px;
-  text-align: center;
-  color: var(--cor-texto-suave);
-}
-
-.total {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.2rem;
-  margin-bottom: 16px;
-}
-
-.btn-principal,
-.btn-secundario {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  border-radius: var(--raio);
-  font-size: 1rem;
-  font-weight: bold;
-  text-align: center;
-  cursor: pointer;
-  margin-bottom: 10px;
+button {
+    font-family: inherit;
 }
 
 .btn-principal {
-  border: none;
-  background: var(--cor-principal);
-  color: #fff;
+    background: var(--principal);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-principal:hover {
+    opacity: 0.9;
 }
 
 .btn-secundario {
-  border: 2px solid var(--cor-principal);
-  background: transparent;
-  color: var(--cor-principal);
+    background: var(--card);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+/* PEDIDOS */
+
+.item-pedido {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-/* ---------- Aviso rápido (toast) ---------- */
-.aviso {
-  position: fixed;
-  left: 50%;
-  bottom: 90px;
-  transform: translate(-50%, 20px);
-  max-width: 90%;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--cor-texto);
-  color: var(--cor-fundo);
-  font-size: 0.9rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
+.item-pedido h3 {
+    margin-top: 0;
 }
 
-.aviso.visivel {
-  opacity: 1;
-  transform: translate(-50%, 0);
+.controles-pedido {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-/* ---------- Câmera ---------- */
-.dica {
-  color: var(--cor-texto-suave);
-  margin-bottom: 12px;
+.controles-pedido button {
+    border: 1px solid var(--borda);
+    background: var(--card);
+    color: var(--texto);
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
 }
 
-.area-camera {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background: #1e1e1e;
-  border-radius: var(--raio);
-  overflow: hidden;
-  margin-bottom: 12px;
+.resumo-pedido {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 20px;
 }
 
-.area-camera video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: none;
+.resumo-pedido p {
+    display: flex;
+    justify-content: space-between;
 }
 
-.area-camera.ligada video {
-  display: block;
+.mensagem-vazia {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
 }
 
-.area-camera.ligada .camera-desligada {
-  display: none;
+/* CÂMERA */
+
+#videoCamera {
+    display: none;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    margin: 15px auto;
 }
 
-.camera-desligada {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #aaa;
+#canvasCamera {
+    display: none;
 }
 
-/* Câmera frontal: espelha como um espelho de verdade */
-video.espelhado {
-  transform: scaleX(-1);
+#previewFoto {
+    display: none;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    margin: 15px auto;
 }
 
-/* "Flash" branco ao tirar a foto */
-.area-camera.flash::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  animation: flash 0.3s ease-out forwards;
+.acoes-camera {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 500px;
 }
 
-@keyframes flash {
-  from { opacity: 0.9; }
-  to { opacity: 0; }
+#legendaFoto {
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--texto);
 }
 
-.botoes-camera {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+.seletor-foto {
+    text-align: center;
+    display: block;
 }
 
-.botoes-camera .btn-principal,
-.botoes-camera .btn-secundario {
-  flex: 1;
-  margin: 0;
-  padding: 12px 6px;
-  font-size: 0.9rem;
+.seletor-foto input {
+    display: none;
 }
 
-/* Botão redondo de disparo, como nos apps de câmera */
-.btn-foto {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 5px solid var(--cor-destaque);
-  background: #fff;
-  cursor: pointer;
+/* GALERIA */
+
+.lista-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
 }
 
-.btn-foto:active {
-  transform: scale(0.9);
+.foto-galeria {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    overflow: hidden;
 }
 
-.btn-arquivo input {
-  display: none;
+.foto-galeria img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
 }
 
-.tela h3 {
-  margin: 20px 0 10px;
+.foto-galeria p {
+    padding: 10px;
+    overflow-wrap: break-word;
 }
 
-.galeria {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.foto-galeria button {
+    margin: 10px;
 }
 
-.foto {
-  position: relative;
-  background: var(--cor-card);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: var(--sombra);
-}
+/* RESPONSIVIDADE */
 
-.foto img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
+@media (max-width: 600px) {
 
-.foto small {
-  display: block;
-  padding: 4px 6px;
-  font-size: 0.65rem;
-  color: var(--cor-texto-suave);
-}
+    main {
+        padding: 12px;
+    }
 
-.galeria .vazio {
-  grid-column: 1 / -1;
-}
+    .cabecalho h1 {
+        font-size: 20px;
+    }
 
-/* ---------- Recursos de PWA ---------- */
-.btn-instalar {
-  padding: 6px 14px;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: transparent;
-  color: #fff;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .nav-btn {
+        font-size: 12px;
+        padding: 12px 5px;
+    }
 
-.foto-acoes {
-  display: flex;
-}
+    .item-pedido {
+        flex-direction: column;
+        align-items: stretch;
+    }
 
-.foto-acoes button {
-  flex: 1;
-  padding: 6px 0;
-  border: none;
-  background: none;
-  font-size: 1rem;
-  cursor: pointer;
+    .controles-pedido {
+        justify-content: center;
+    }
+
 }

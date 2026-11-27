@@ -1,69 +1,75 @@
-// ==========================================================
-// sw.js - Service Worker
-// Roda em segundo plano, entre o app e a internet.
-// Estratégia "rede primeiro": tenta buscar na internet (versão mais nova);
-// se estiver offline, entrega a cópia guardada no cache.
-// ==========================================================
 
-// Mude o número da versão sempre que alterar a lista de arquivos abaixo
-const CACHE = "cafe-mobile-v1";
+/* ==========================================================
+   CAFÉ MOBILE - SERVICE WORKER
+========================================================== */
+
+const CACHE_NAME = "cafe-mobile-v3";
 
 const ARQUIVOS = [
-  "./",
-  "./index.html",
-  "./css/style.css",
-  "./js/dados.js",
-  "./js/app.js",
-  "./js/camera.js",
-  "./js/pwa.js",
-  "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+    "./",
+    "./index.html",
+    "./css/style.css",
+    "./js/dados.js",
+    "./js/app.js",
+    "./js/camera.js",
+    "./js/pwa.js",
+    "./manifest.json"
 ];
 
-// 1) INSTALAÇÃO: baixa e guarda todos os arquivos do app no cache
-self.addEventListener("install", function (evento) {
-  evento.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ARQUIVOS);
-    })
-  );
-  self.skipWaiting(); // ativa a nova versão sem esperar fechar o app
+self.addEventListener("install", evento => {
+
+    evento.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => cache.addAll(ARQUIVOS))
+            .then(() => self.skipWaiting())
+    );
+
 });
 
-// 2) ATIVAÇÃO: apaga caches de versões antigas
-self.addEventListener("activate", function (evento) {
-  evento.waitUntil(
-    caches.keys().then(function (nomes) {
-      return Promise.all(
-        nomes
-          .filter(function (nome) { return nome !== CACHE; })
-          .map(function (nome) { return caches.delete(nome); })
-      );
-    })
-  );
-  self.clients.claim(); // passa a controlar as abas já abertas
+self.addEventListener("activate", evento => {
+
+    evento.waitUntil(
+        caches.keys().then(chaves => {
+
+            return Promise.all(
+                chaves.map(chave => {
+
+                    if (chave !== CACHE_NAME) {
+                        return caches.delete(chave);
+                    }
+
+                })
+            );
+
+        }).then(() => self.clients.claim())
+    );
+
 });
 
-// 3) BUSCA: toda requisição do app passa por aqui
-self.addEventListener("fetch", function (evento) {
-  if (evento.request.method !== "GET") {
-    return; // só guardamos requisições GET
-  }
+self.addEventListener("fetch", evento => {
 
-  evento.respondWith(
-    fetch(evento.request)
-      .then(function (resposta) {
-        // Online: guarda uma cópia atualizada no cache e devolve a resposta
-        const copia = resposta.clone();
-        caches.open(CACHE).then(function (cache) {
-          cache.put(evento.request, copia);
-        });
-        return resposta;
-      })
-      .catch(function () {
-        // Offline: devolve o que está no cache
-        return caches.match(evento.request, { ignoreSearch: true });
-      })
-  );
+    if (evento.request.method !== "GET") return;
+
+    evento.respondWith(
+
+        fetch(evento.request)
+            .then(resposta => {
+
+                if (resposta && resposta.status === 200) {
+
+                    const copia = resposta.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put(evento.request, copia);
+                    });
+
+                }
+
+                return resposta;
+
+            })
+            .catch(() => caches.match(evento.request))
+
+    );
+
 });

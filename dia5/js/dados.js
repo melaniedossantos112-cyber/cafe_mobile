@@ -1,18 +1,65 @@
-// ==========================================================
-// dados.js - o cardápio da cafeteria
-// Um ARRAY (lista) de OBJETOS. Cada objeto é um produto.
-// Para mudar o cardápio, basta editar esta lista.
-// ==========================================================
+
+/* ==========================================================
+   CAFÉ MOBILE
+   dados.js - produtos do cardápio
+========================================================== */
 
 const produtos = [
-  { id: 1,  nome: "Espresso",        descricao: "Café curto e encorpado",          preco: 6.00,  categoria: "Cafés",    emoji: "☕" },
-  { id: 2,  nome: "Cappuccino",      descricao: "Espresso, leite vaporizado e espuma", preco: 9.50, categoria: "Cafés", emoji: "☕" },
-  { id: 3,  nome: "Latte",           descricao: "Espresso com bastante leite",     preco: 10.00, categoria: "Cafés",    emoji: "🥛" },
-  { id: 4,  nome: "Mocha",           descricao: "Café, chocolate e chantilly",     preco: 12.00, categoria: "Cafés",    emoji: "🍫" },
-  { id: 5,  nome: "Cold Brew",       descricao: "Café extraído a frio, com gelo",  preco: 11.00, categoria: "Geladas",  emoji: "🧊" },
-  { id: 6,  nome: "Frappé",          descricao: "Café batido com gelo e leite",    preco: 14.00, categoria: "Geladas",  emoji: "🥤" },
-  { id: 7,  nome: "Pão de queijo",   descricao: "Porção com 4 unidades",           preco: 7.00,  categoria: "Salgados", emoji: "🧀" },
-  { id: 8,  nome: "Croissant",       descricao: "Massa folhada amanteigada",       preco: 9.00,  categoria: "Salgados", emoji: "🥐" },
-  { id: 9,  nome: "Bolo de cenoura", descricao: "Fatia com cobertura de chocolate", preco: 8.00, categoria: "Doces",    emoji: "🍰" },
-  { id: 10, nome: "Cookie",          descricao: "Gotas de chocolate",              preco: 6.50,  categoria: "Doces",    emoji: "🍪" }
+
+    {
+        id: 1,
+        nome: "Café Expresso",
+        descricao: "Café encorpado, preparado na hora.",
+        preco: 5.00
+    },
+
+    {
+        id: 2,
+        nome: "Cappuccino",
+        descricao: "Café cremoso com leite vaporizado.",
+        preco: 8.50
+    },
+
+    {
+        id: 3,
+        nome: "Chocolate Quente",
+        descricao: "Bebida quente de chocolate cremoso.",
+        preco: 9.00
+    },
+
+    {
+        id: 4,
+        nome: "Latte",
+        descricao: "Café espresso com leite cremoso.",
+        preco: 8.00
+    },
+
+    {
+        id: 5,
+        nome: "Mocha",
+        descricao: "Café com chocolate e leite.",
+        preco: 10.00
+    },
+
+    {
+        id: 6,
+        nome: "Pão de Queijo",
+        descricao: "Pão de queijo quentinho e macio.",
+        preco: 6.00
+    },
+
+    {
+        id: 7,
+        nome: "Brownie",
+        descricao: "Brownie de chocolate com sabor intenso.",
+        preco: 7.50
+    },
+
+    {
+        id: 8,
+        nome: "Croissant",
+        descricao: "Croissant amanteigado e crocante.",
+        preco: 8.00
+    }
+
 ];
